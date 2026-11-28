@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elemental Quest</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08060f;--card:rgba(18,12,38,.88);--line:#33266b;--a:#c8ff2e;--v:#8b5cff;--text:#fbfaff;--mute:#aaa2d4;--bad:#ff3d6e;--d:"Barlow Condensed","Arial Narrow",Impact,sans-serif;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:500 16px/1.45 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center;position:relative}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 45%,rgba(8,6,15,.8) 0%,rgba(8,6,15,.55) 55%,rgba(8,6,15,.92) 100%)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--a);outline-offset:3px}
+#pt{position:fixed;z-index:-2;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100vw,192vh);aspect-ratio:18/9.35;display:grid;grid-template-columns:repeat(18,1fr);grid-template-rows:repeat(7,1fr) .35fr repeat(2,1fr);gap:3px;padding:6px;font:800 calc(max(100vw,192vh)/46)/1 var(--d);pointer-events:none}
+#pt div{display:grid;place-items:center;border:1px solid rgba(139,92,255,.26);border-radius:6px;color:rgba(170,150,255,.22);transition:background 1s,color 1s,border-color 1s}
+#pt div.lit{background:rgba(139,92,255,.3);color:#d3c4ff;border-color:var(--v);transition-duration:.25s}
+#pt div.hit{background:rgba(200,255,46,.18);color:var(--a);border-color:var(--a);transition-duration:.25s}
+/* celular */
+.phone{width:100%;max-width:430px;min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));padding:18px 16px 22px;display:flex;flex-direction:column}
+@media(min-width:600px){body{padding:20px;align-items:center}.phone{height:min(860px,calc(100dvh - 40px));min-height:0;overflow-y:auto;scrollbar-width:none;border:2px solid var(--line);border-radius:38px;box-shadow:0 0 70px rgba(139,92,255,.3);background:rgba(8,6,15,.62)}}
+.phone.quake{animation:quake .6s cubic-bezier(.36,.07,.19,.97);box-shadow:inset 0 0 90px rgba(255,61,110,.35)}
+#pt.quake{animation:quakebg .6s cubic-bezier(.36,.07,.19,.97)}
+@keyframes quake{10%,90%{transform:translate(-3px,2px) rotate(-.4deg)}20%,80%{transform:translate(7px,-3px) rotate(.7deg)}30%,50%,70%{transform:translate(-10px,4px) rotate(-.9deg)}40%,60%{transform:translate(10px,-4px) rotate(.9deg)}}
+@keyframes quakebg{10%,90%{transform:translate(calc(-50% - 4px),calc(-50% + 3px)) rotate(-.5deg)}20%,80%{transform:translate(calc(-50% + 8px),calc(-50% - 4px)) rotate(.8deg)}30%,50%,70%{transform:translate(calc(-50% - 12px),calc(-50% + 6px)) rotate(-1deg)}40%,60%{transform:translate(calc(-50% + 12px),calc(-50% - 6px)) rotate(1deg)}}
+.screen{display:none;flex:1}
+.screen.active{display:flex;flex-direction:column;animation:in .4s ease both}
+#start.active,#result.active{justify-content:center}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;backdrop-filter:blur(6px);transition:box-shadow .3s,border-color .3s}
+.card.pw{border-color:var(--v);box-shadow:0 0 30px rgba(139,92,255,.35)}
+.card.ok{border-color:var(--a);box-shadow:0 0 36px rgba(200,255,46,.25)}
+.card.bad{border-color:var(--bad);box-shadow:0 0 36px rgba(255,61,110,.3)}
+/* inicio */
+.tiles{display:flex;gap:12px;margin:0 0 18px 6px}
+.tile{width:64px;height:76px;transform:skewX(-8deg);border:2px solid var(--a);border-radius:8px;background:rgba(200,255,46,.07);animation:float 4s ease-in-out infinite}
+.tile>div{transform:skewX(8deg);height:100%;padding:5px 8px;display:flex;flex-direction:column;justify-content:space-between;font:800 italic 14px/1 var(--d);color:var(--a)}
+.tile b{font-size:32px;color:var(--text)}
+.tile:nth-child(2){border-color:var(--v);animation-delay:-1.3s;background:rgba(139,92,255,.12)}.tile:nth-child(2)>div{color:#c4b0ff}
+.tile:nth-child(3){animation-delay:-2.6s}
+@keyframes float{50%{transform:skewX(-8deg) translateY(-6px)}}
+h1{margin:0;font:800 italic clamp(54px,17vw,92px)/.88 var(--d);text-transform:uppercase}
+h1 span{display:block;color:var(--a);text-shadow:3px 3px 0 var(--v)}
+h1::after{content:"";display:block;width:140px;height:9px;margin-top:14px;background:repeating-linear-gradient(-60deg,var(--a) 0 7px,transparent 7px 14px)}
+.sub{margin:14px 0 20px;font:600 italic 26px/1 var(--d);color:var(--mute)}
+.how{margin-bottom:16px}
+.how ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.how li{display:flex;gap:12px;align-items:baseline;color:var(--mute)}
+.how li b{flex:none;min-width:104px;font:800 italic 24px/1 var(--d);color:var(--a)}
+.clock{display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid var(--line);color:var(--mute)}
+.clock strong{font:800 italic 44px/1 var(--d);color:var(--text);letter-spacing:.04em}
+.btn{display:block;width:100%;padding:14px 22px;transform:skewX(-8deg);border-radius:10px;background:var(--a);font:800 italic 28px/1.1 var(--d);text-transform:uppercase;letter-spacing:.04em;color:#0b0618;position:relative;overflow:hidden;transition:transform .15s,box-shadow .2s;box-shadow:0 8px 28px rgba(200,255,46,.28)}
+.btn:hover{transform:skewX(-8deg) translateY(-2px);box-shadow:0 12px 34px rgba(200,255,46,.45)}
+.btn:active{transform:skewX(-8deg) scale(.98)}
+.btn i{position:absolute;left:0;bottom:0;height:4px;width:0;background:#0b0618}
+.btn i.run{animation:auto 3.5s linear forwards}
+@keyframes auto{to{width:100%}}
+.credit{margin:16px 0 0;text-align:center;color:var(--mute);font:600 19px/1 var(--d);letter-spacing:.06em}
+/* marcador */
+.board{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px;margin-bottom:10px}
+.cell{transform:skewX(-8deg);border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 10px;text-align:center}
+.cell>*{display:block;transform:skewX(8deg)}
+.cell small{font:600 14px/1.2 var(--d);color:var(--mute);letter-spacing:.08em}
+.cell b{font:800 italic 38px/1 var(--d);position:relative}
+.cell.mid{border-color:var(--a);box-shadow:0 0 18px rgba(200,255,46,.2)}
+.cell.mid b{font-size:52px;color:var(--a);letter-spacing:.04em}
+.cell.mid.low{border-color:var(--bad);box-shadow:0 0 18px rgba(255,61,110,.35)}
+.cell.mid.low b{color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.tbar{height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin-bottom:10px}
+.tbar div{height:100%;width:100%;background:var(--a);transition:width .25s linear,background .3s}
+.tbar.low div{background:var(--bad)}
+.pips{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-bottom:14px;align-items:end}
+.pips i{height:8px;border-radius:2px;transform:skewX(-20deg);background:var(--line);transition:background .3s}
+.pips i.pw{height:13px;background:rgba(139,92,255,.5)}
+.pips i.cur{background:var(--v)}.pips i.ok{background:var(--a)}.pips i.bad{background:var(--bad)}
+#game .card{flex:1;display:flex;flex-direction:column}
+#q{margin:0 0 16px;font:800 clamp(28px,7.4vw,36px)/1.05 var(--d)}
+.power{display:none;margin:0 0 14px;padding:9px 12px;border:1px solid var(--v);border-radius:10px;background:rgba(139,92,255,.18);font:800 italic 24px/1 var(--d);animation:glowp 1.4s ease-in-out infinite}
+.power.show{display:block}.power b{color:var(--a)}
+@keyframes glowp{50%{box-shadow:0 0 22px rgba(139,92,255,.75)}}
+.opts{display:grid;gap:10px;margin-top:auto}
+.opt{display:block;transform:skewX(-8deg);border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.04);text-align:left;transition:transform .15s,border-color .2s,background .2s,opacity .3s}
+.opt>span{display:flex;align-items:center;gap:12px;padding:13px 14px;transform:skewX(8deg);font-weight:600;font-size:18px}
+.opt em{flex:none;width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font:800 italic 22px/1 var(--d);color:var(--a);border:1px solid var(--line)}
+.opt:hover:not(:disabled){border-color:var(--a);background:rgba(200,255,46,.08);transform:skewX(-8deg) translateY(-2px)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--a);background:rgba(200,255,46,.16);animation:pop .4s}
+.opt.ok em{background:var(--a);border-color:var(--a);color:#0b0618}
+.opt.bad{border-color:var(--bad);background:rgba(255,61,110,.16);animation:shake .4s}
+.opt.bad em{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.4}
+@keyframes pop{40%{transform:skewX(-8deg) scale(1.04)}}
+@keyframes shake{20%{transform:skewX(-8deg) translateX(-7px)}50%{transform:skewX(-8deg) translateX(6px)}80%{transform:skewX(-8deg) translateX(-3px)}}
+.fb{display:none;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.fb.show{display:block;animation:in .3s both}
+.fb h3{margin:0 0 2px;font:800 italic 34px/1 var(--d);text-transform:uppercase}
+.fb.ok h3{color:var(--a)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:0 0 14px;color:var(--mute);font-size:17px}
+.plus{position:absolute;right:-6px;top:-8px;font-size:22px;color:var(--a);pointer-events:none;animation:up .9s ease forwards}
+@keyframes up{to{transform:translateY(-26px);opacity:0}}
+/* resultados */
+.res{text-align:center}
+.res .t{font:800 italic 30px/1 var(--d);text-transform:uppercase;color:var(--a)}
+.res .big{font:800 italic clamp(96px,30vw,140px)/1 var(--d);color:var(--a);text-shadow:4px 4px 0 var(--v)}
+.res .lbl{color:var(--mute);margin-bottom:16px;font:600 20px/1 var(--d);letter-spacing:.08em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.grid div{border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--mute);font-size:14px}
+.grid b{display:block;font:800 italic 34px/1 var(--d);color:var(--text)}
+.ticket{display:none;margin:0 0 14px;padding:14px;border:2px dashed var(--a);border-radius:14px;background:rgba(200,255,46,.08)}
+.ticket.show{display:block;animation:pop2 .6s}
+@keyframes pop2{from{transform:scale(.8);opacity:0}60%{transform:scale(1.05)}}
+.ticket .c{font-size:44px;line-height:1}
+.ticket h3{margin:4px 0;font:800 italic 32px/1 var(--d);color:var(--a);text-transform:uppercase}
+.ticket p{margin:0}.ticket small{color:var(--mute)}
+.msg{margin:0 0 18px;font:800 italic 26px/1.05 var(--d)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.phone{position:relative}
+.gear{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);font-size:20px;color:var(--mute);background:var(--card)}
+.ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,12,.84);backdrop-filter:blur(8px)}
+.ov.show{display:flex;animation:in .25s both}
+.mod{width:100%;max-width:400px;max-height:100%;overflow-y:auto;background:var(--card);border:1px solid var(--v);border-radius:20px;padding:20px;text-align:center}
+.mod h3{margin:0 0 4px;font:800 italic 34px/1 var(--d);text-transform:uppercase;color:var(--a)}
+.mod p{margin:0 0 12px;color:var(--mute)}
+.mod input,.fld input{padding:10px;border-radius:10px;border:1px solid var(--line);background:#0e0922;color:var(--text);font:inherit}
+.mod input{width:100%;text-align:center;font-size:24px;letter-spacing:.3em;margin-bottom:8px}
+.err{color:var(--bad)!important;min-height:1.4em;margin:0 0 8px!important}
+.chip{padding:7px 14px;border:1px solid var(--v);border-radius:999px;font-weight:600;color:#d3c4ff}
+.sbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--bad);transform-origin:left}
+.sbar i.run{animation:drain linear forwards}
+@keyframes drain{to{transform:scaleX(0)}}
+.riv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.rc{border:1px solid var(--line);border-radius:14px;padding:12px 6px;background:rgba(255,255,255,.04);transition:transform .15s,border-color .2s,background .2s}
+.rc:hover:not(:disabled){border-color:var(--v);transform:translateY(-2px)}
+.rc em{font-style:normal;font-size:26px;display:block}
+.rc b{display:block;font:800 italic 40px/1 var(--d)}
+.rc small{color:var(--a);font-weight:600;font-size:15px}
+.rc.pick{border-color:var(--a);background:rgba(200,255,46,.16)}
+.rc:disabled{opacity:.55;cursor:default}.rc.pick:disabled{opacity:1}
+/* premio secreto */
+#secret .mod{border:3px solid transparent;background:linear-gradient(#0d0a1c,#0d0a1c) padding-box,linear-gradient(120deg,#ffd76a,#fff6cf,#ff7ad9,#7ad9ff,#ffd76a) border-box;background-size:auto,300% 300%;animation:holo 4s linear infinite;box-shadow:0 0 70px rgba(255,215,106,.45)}
+@keyframes holo{to{background-position:0 0,300% 0}}
+#secret h3{font-size:46px;background:linear-gradient(90deg,#ffd76a,#fff,#ff7ad9,#7ad9ff,#ffd76a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:holo2 3s linear infinite}
+@keyframes holo2{to{background-position:300% 0}}
+.pad{font-size:78px;line-height:1.1;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-6deg)}}
+#secret .tag{display:inline-block;margin:0 0 12px;padding:4px 12px;border:1px solid #ffd76a;border-radius:999px;color:#ffd76a;font:600 16px/1.2 var(--d);letter-spacing:.1em}
+#secret .btn{background:linear-gradient(90deg,#ffd76a,#ff7ad9)}
+body.gold #pt div.hit{background:rgba(255,215,106,.28);color:#ffd76a;border-color:#ffd76a}
+/* final interactivo */
+.fact{margin:0 0 14px;padding:14px;border:1px solid var(--v);border-radius:14px;background:rgba(139,92,255,.12);text-align:left}
+.fact small{display:block;font:600 17px/1 var(--d);color:var(--mute);letter-spacing:.05em;margin-bottom:8px}
+.fact b{color:var(--a)}.fact p{margin:0 0 10px}
+.rv{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:0 0 8px}
+.ck{height:34px;border-radius:8px;border:1px solid var(--line);font:800 italic 18px/1 var(--d);color:var(--text)}
+.ck.ok{background:var(--a);color:#0b0618;border-color:var(--a)}.ck.bad{background:var(--bad);border-color:var(--bad)}
+.ck.sel{outline:2px solid #fff;outline-offset:1px}
+.rvp{margin:0 0 14px;padding:10px;border:1px solid var(--line);border-radius:12px;text-align:left;font-size:15px;color:var(--mute)}
+/* admin */
+.adm h2{margin:0 0 4px;font:800 italic 38px/1 var(--d);text-transform:uppercase;color:var(--a)}
+.adm h4{margin:16px 0 8px;font:600 18px/1 var(--d);letter-spacing:.08em;color:var(--mute)}
+.prow{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card)}
+.prow .ic{font-size:26px}.prow .tx{flex:1;font-size:14px;color:var(--mute)}
+.prow .tx b{display:block;color:var(--text);font:800 italic 21px/1.1 var(--d)}
+.prow input{width:22px;height:22px;accent-color:var(--a)}
+.fld{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;color:var(--mute)}
+.fld input{width:96px;text-align:right}
+.sec{width:100%;padding:12px;border:1px solid var(--v);border-radius:10px;font:800 italic 22px/1 var(--d);text-transform:uppercase;margin-bottom:8px;color:#d3c4ff}
+.stats{padding:10px;border:1px solid var(--line);border-radius:12px;color:var(--mute);margin-bottom:10px}
+#lobby.active{justify-content:center}
+.mp{display:grid;gap:8px;margin:0 0 6px}.mp input{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0e0922;color:var(--text);font:inherit;text-align:center;text-transform:uppercase}
+.btn.alt{background:var(--v);color:#fff;box-shadow:none;font-size:22px}.btn:disabled{opacity:.4;cursor:default}
+.pl{display:none;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.pc{border:1px solid var(--line);border-radius:10px;padding:4px 6px;text-align:center;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc b{display:block;font:800 italic 24px/1 var(--d);color:var(--text)}.pc.me{border-color:var(--a)}.pc.fin b{color:var(--a)}
+.rk{text-align:left;margin:0 0 14px;display:grid;gap:6px}.rk .pc{display:flex;justify-content:space-between;align-items:center;font-size:16px;padding:8px 12px}.rk .pc b{font-size:26px}
+</style>
+</head>
+<body>
+<div id="pt" aria-hidden="true"></div>
+<main class="phone">
+
+<section id="start" class="screen active">
+  <button class="gear" id="gear" aria-label="Menú de admin">⚙</button>
+  <div class="tiles" aria-hidden="true">
+    <div class="tile"><div>1<b>H</b></div></div><div class="tile"><div>26<b>Fe</b></div></div><div class="tile"><div>79<b>Au</b></div></div>
+  </div>
+  <h1>Elemental <span>Quest</span></h1>
+  <p class="sub">Domina los elementos</p>
+  <div class="card how">
+    <ul>
+      <li><b>10 retos</b>Preguntas rápidas con 4 opciones y una sola correcta.</li>
+      <li><b>⚡ Poderes</b>Cada 2 preguntas aparece un poder al azar: doble, triple, robo de puntos y más.</li>
+      <li><b>🍬 Premio</b>Llega a <span id="wt">100</span> puntos y gana un dulce.</li>
+    </ul>
+    <div class="clock"><span>Tiempo total</span><strong>02:00</strong></div>
+  </div>
+  <div class="mp"><input id="nm" maxlength="12" placeholder="TU NOMBRE"><input id="rc" maxlength="6" placeholder="CÓDIGO DE SALA (vacío = crear)"><button class="btn" id="join">Sala multijugador (2–10)</button><button class="btn alt" id="go">Jugar solo</button></div><p class="err" id="mpe"></p>
+  <p class="credit">Hecho por el grupo 5020</p>
+</section>
+
+<section id="lobby" class="screen">
+  <h1>Sala <span id="lc"></span></h1><p class="sub">Comparte el código. Hasta 10 jugadores.</p>
+  <div class="rk" id="lp"></div><p class="err" id="le"></p>
+  <button class="btn" id="lgo">Empezar partida</button><button class="chip" id="lx" style="margin-top:12px">Salir</button>
+</section>
+
+<section id="game" class="screen">
+  <div class="board">
+    <div class="cell"><small>PREGUNTA</small><b id="n">1/10</b></div>
+    <div class="cell mid" id="timer" role="timer" aria-label="Tiempo restante"><small>TIEMPO</small><b id="tm">02:00</b></div>
+    <div class="cell"><small>PUNTOS</small><b id="sc">0</b></div>
+  </div>
+  <div class="tbar" id="tbar"><div id="tb"></div></div>
+  <div class="pips" id="pips"></div>
+  <div class="pl" id="pl"></div>
+  <div class="card" id="card">
+    <h2 id="q"></h2>
+    <div class="power" id="pwr"></div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb" aria-live="polite">
+      <h3 id="ft"></h3>
+      <p id="fx"></p>
+      <button class="btn" id="nx">Siguiente<i id="auto"></i></button>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="screen">
+  <div class="card res">
+    <div class="t" id="rt">Fin del partido</div>
+    <div class="big" id="rs">0</div>
+    <div class="lbl">PUNTOS</div>
+    <div class="grid">
+      <div>Correctas<b id="rh">0/10</b></div>
+      <div>Tiempo<b id="ru">00:00</b></div>
+      <div>Poderes<b id="rp">0/5</b></div>
+    </div>
+    <div class="ticket" id="tk">
+      <div class="c">🍬</div>
+      <h3>¡Ganaste un dulce!</h3>
+      <p>Muestra esta pantalla para canjearlo.</p>
+      <small id="tkd"></small>
+    </div>
+    <p class="msg" id="rm"></p>
+    <div class="rk" id="lk"></div>
+    <div class="fact" id="fact">
+      <small>Dato curioso · <b id="fa"></b></small>
+      <p id="fp"></p>
+      <button class="chip" id="more">Otro dato curioso</button>
+    </div>
+    <div class="lbl" style="margin:0 0 6px">REPASA TUS RESPUESTAS</div>
+    <div class="rv" id="rv"></div>
+    <p class="rvp" id="rvp">Toca un número para ver la respuesta y su explicación.</p>
+    <button class="btn" id="again">Volver a jugar</button>
+    <p class="credit">Hecho por el grupo 5020</p>
+  </div>
+</section>
+
+<section id="admin" class="screen adm">
+  <h2>Menú de admin</h2>
+  <h4>PODERES (aparecen 1 por cada 2 preguntas)</h4>
+  <div id="plist"></div>
+  <h4>AJUSTES</h4>
+  <label class="fld">Puntos para ganar el dulce<input id="cw" type="number" min="1" max="300"></label>
+  <label class="fld">Premio secreto (% por partida)<input id="cs" type="number" min="0" max="100" step="any"></label>
+  <label class="fld">Segundos para robar<input id="ct" type="number" min="2" max="15"></label>
+  <label class="fld">Rivales ocultos (máx. 4)<input id="cr" type="number" min="1" max="4"></label>
+  <h4>CONTADORES DE ESTE DISPOSITIVO</h4>
+  <div class="stats" id="stats"></div>
+  <button class="sec" id="tsec">Ver diseño del premio secreto</button>
+  <button class="sec" id="tstl">Probar robo de puntos</button>
+  <button class="sec" id="trst">Restablecer todo</button>
+  <button class="btn" id="aout">Salir</button>
+</section>
+
+</main>
+
+<div class="ov" id="pinov"><div class="mod">
+  <h3>Menú de admin</h3><p>Escribe el PIN para entrar.</p>
+  <input id="pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN">
+  <p class="err" id="pine"></p>
+  <button class="btn" id="pinok">Entrar</button>
+  <button class="chip" id="pinx" style="margin-top:12px">Cancelar</button>
+</div></div>
+
+<div class="ov" id="steal"><div class="mod">
+  <h3>🥷 Robo de puntos</h3>
+  <p id="stmsg"></p>
+  <div class="sbar"><i id="sbi"></i></div>
+  <div class="riv" id="riv"></div>
+</div></div>
+
+<div class="ov" id="secret"><div class="mod">
+  <div class="pad">🎮</div>
+  <span class="tag">PREMIO SECRETO · <span id="sp">0.1</span> %</span>
+  <h3>¡Te tocó la PlayStation!</h3>
+  <p style="color:var(--text)">Ganaste una partida para jugar en la play. Muestra esta pantalla al administrador para canjearlo.</p>
+  <button class="btn" id="sx">Continuar</button>
+</div></div>
+<script>
+// [pregunta, correcta, error1, error2, error3, explicación]
+const Q=[
+["¿Cuál es el símbolo del oxígeno?","O","C","H","N","El oxígeno es O. Lo necesitamos para respirar."],
+["¿Cuál es el símbolo del hidrógeno?","H","He","Hg","O","El hidrógeno es H. He es el helio y Hg es el mercurio."],
+["¿Cuál es el símbolo del carbono?","C","Ca","Cl","Co","El carbono es C. Ca es calcio y Cl es cloro."],
+["¿Cuál es el símbolo del oro?","Au","Ag","Or","Go","Au viene del latín aurum. Ag es la plata."],
+["¿Cuál es el símbolo del sodio?","Na","S","K","N","Na viene del latín natrium. K es el potasio y S es el azufre."],
+["¿Qué elemento tiene el símbolo Fe?","Hierro","Flúor","Fósforo","Francio","Fe viene del latín ferrum. El flúor es F y el fósforo es P."],
+["¿Qué elemento tiene el símbolo He?","Helio","Hidrógeno","Hierro","Mercurio","He es el helio, el gas que hace flotar los globos."],
+["¿Qué elemento tiene el símbolo Ca?","Calcio","Carbono","Cobre","Cloro","Ca es el calcio. El cobre es Cu."],
+["¿Qué elemento tiene el símbolo Cl?","Cloro","Carbono","Calcio","Cobre","Cl es el cloro, que se usa para desinfectar el agua."],
+["¿Cuál es el elemento número 1 de la tabla periódica?","Hidrógeno","Helio","Oxígeno","Carbono","El hidrógeno tiene número atómico 1: es el elemento más ligero."],
+["¿Qué elemento tiene número atómico 2?","Helio","Hidrógeno","Litio","Neón","El helio tiene 2 protones. El litio tiene 3 y el neón 10."],
+["¿Cuál es el número atómico del carbono?","6","2","8","10","El carbono tiene 6 protones, por eso su número atómico es 6."],
+["¿Cuál es el número atómico del oxígeno?","8","1","2","6","El oxígeno tiene 8 protones, por eso su número atómico es 8."],
+["El número atómico indica la cantidad de…","Protones","Neutrones","Moléculas","Isótopos","Es el número de protones del núcleo y define de qué elemento se trata."],
+["¿Cuál de estos elementos es un gas noble?","Helio","Hierro","Oro","Carbono","El helio está en el grupo 18 de los gases nobles."],
+["El neón y el argón pertenecen a los…","Gases nobles","Halógenos","Metales alcalinos","Metaloides","Los gases nobles forman el grupo 18 y casi no reaccionan con otros elementos."],
+["El cloro y el flúor pertenecen a los…","Halógenos","Gases nobles","Metales alcalinos","Metaloides","Los halógenos forman el grupo 17: flúor, cloro, bromo, yodo y astato."],
+["El sodio y el potasio pertenecen a los…","Metales alcalinos","Gases nobles","Halógenos","Metaloides","Los metales alcalinos son del grupo 1 y reaccionan con el agua."],
+["¿Cuál de estos elementos es un metal?","Hierro","Oxígeno","Carbono","Helio","El hierro es un metal: brilla y conduce el calor y la electricidad."],
+["¿Cuál de estos elementos es un no metal?","Oxígeno","Hierro","Oro","Cobre","El oxígeno es un no metal. Hierro, oro y cobre son metales."],
+["El silicio, que se usa en los chips, es un…","Metaloide","Gas noble","Halógeno","Metal alcalino","El silicio es metaloide: tiene propiedades de metal y de no metal."],
+["¿Cuál es el único metal líquido a temperatura ambiente?","Mercurio","Hierro","Oro","Plata","El mercurio (Hg) es líquido a temperatura ambiente. Los otros son sólidos."],
+["¿Qué elemento se usa en los cables eléctricos?","Cobre","Azufre","Helio","Neón","El cobre conduce muy bien la electricidad."],
+["¿Qué elemento del aire necesitamos para vivir?","Oxígeno","Helio","Neón","Plomo","El oxígeno es cerca del 21 % del aire y lo usamos para respirar."],
+["¿Qué elemento de la leche fortalece huesos y dientes?","Calcio","Neón","Plomo","Mercurio","El calcio (Ca) forma la estructura de huesos y dientes."],
+["¿Con qué elemento se fabrican clavos y vigas de acero?","Hierro","Oro","Plata","Helio","El acero es hierro con un poco de carbono."],
+["¿De qué elemento son las latas de refresco?","Aluminio","Oro","Neón","Plomo","El aluminio es ligero, no se oxida fácilmente y se recicla."],
+["¿Qué gas noble se usa para inflar globos que flotan?","Helio","Oxígeno","Carbono","Hierro","El helio es más ligero que el aire y no arde."],
+["¿Qué elemento amarillo y brillante se usa en joyería fina?","Oro","Hierro","Plomo","Carbono","El oro (Au) casi no se oxida, por eso conserva su brillo."],
+["La sal de mesa se forma con cloro y…","Sodio","Calcio","Carbono","Cobre","La sal es NaCl: sodio (Na) y cloro (Cl)."],
+["El diamante y el grafito del lápiz están hechos de…","Carbono","Plomo","Hierro","Aluminio","Los dos son carbono con distinta estructura."],
+["El agua (H₂O) está formada por oxígeno y…","Hidrógeno","Helio","Carbono","Nitrógeno","El agua tiene 2 átomos de hidrógeno y 1 de oxígeno."]
+];
+const SYM="H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og".split(" ");
+const pos=z=>z<3?[1,z<2?1:18]:z<11?[2,z<5?z-2:z+8]:z<19?[3,z<13?z-10:z]:z<37?[4,z-18]:z<55?[5,z-36]:z<57?[6,z-54]:z<72?[9,z-54]:z<87?[6,z-68]:z<89?[7,z-86]:z<104?[10,z-86]:[7,z-100];
+
+const FACTS=[
+["Dmitri Mendeléyev","En 1869 ordenó los elementos por masa atómica y dejó huecos para otros aún sin descubrir. Predijo el galio, el escandio y el germanio."],
+["Marie Curie","Descubrió el polonio y el radio. Es la única persona con premios Nobel en dos ciencias distintas: Física (1903) y Química (1911)."],
+["Henry Moseley","En 1913 demostró que lo que ordena la tabla periódica es el número atómico, es decir, la cantidad de protones."],
+["Antoine Lavoisier","Dio nombre al oxígeno y enunció la ley de conservación de la masa: en una reacción química, la masa no se crea ni se destruye."],
+["Glenn Seaborg","Participó en el descubrimiento de elementos como el plutonio. El seaborgio (106) recibió su nombre cuando él aún vivía."],
+["John Dalton","Hacia 1803 propuso que la materia está hecha de átomos y que los átomos de cada elemento tienen una masa propia."],
+["Ernest Rutherford","En 1911 propuso la existencia del núcleo atómico al ver que algunas partículas alfa rebotaban en una lámina de oro."],
+["Niels Bohr","En 1913 propuso que los electrones ocupan niveles de energía, lo que explicó los colores de luz del hidrógeno."],
+["Linus Pauling","Ganó dos premios Nobel sin compartirlos: el de Química (1954) y el de la Paz (1962)."],
+["Henry Cavendish","En 1766 identificó el hidrógeno como una sustancia distinta y lo llamó aire inflamable."],
+["Humphry Davy","En 1807 aisló el potasio y el sodio usando corriente eléctrica, un proceso llamado electrólisis."],
+["Robert Boyle","En el siglo XVII mostró que, a temperatura constante, si aumenta la presión de un gas su volumen disminuye."],
+["Dorothy Hodgkin","Usó rayos X para descubrir la estructura de la penicilina y de la vitamina B12. Ganó el Nobel de Química en 1964."],
+["Mario Molina","Químico mexicano que, con otros científicos, advirtió que los CFC dañan la capa de ozono. Ganó el Nobel de Química en 1995."],
+["Stephanie Kwolek","En 1965 inventó la fibra Kevlar, tan resistente que se usa en chalecos antibalas."]
+];
+const POW={
+ x2:{ic:"⚡",n:"Doble",w:30,s:"acierta y gana +20",d:"Aciertas y ganas el doble: +20."},
+ x3:{ic:"🔥",n:"Triple",w:15,s:"acierta y gana +30",d:"Aciertas y ganas el triple: +30."},
+ robo:{ic:"🥷",n:"Robo de puntos",w:25,s:"acierta y roba puntos a un rival",d:"Aciertas y robas puntos a un rival oculto. Solo ves sus puntos y cuánto robas; tienes poco tiempo para elegir."},
+ f50:{ic:"🎯",n:"50/50",w:20,s:"solo quedan 2 opciones",d:"Solo quedan 2 opciones: la correcta y una incorrecta."},
+ bono:{ic:"💎",n:"Bono",w:10,s:"acierta y gana +25",d:"Aciertas y ganas +15 extra (+25 en total)."}
+};
+const LIM=120000, TOTAL=10, ALPHA=["A","B","C","D"], ADMIN_PIN="7391";
+const DEF={win:100,secret:0.1,steal:6,riv:4,on:{x2:1,x3:1,robo:1,f50:1,bono:1}};
+const $=s=>document.querySelector(s);
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v?Object.assign(d,v):d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cfg=ld("eq_cfg",JSON.parse(JSON.stringify(DEF))),st=ld("eq_st",{plays:0,wins:0,secret:0});
+let qs,i,score,hits,pwHits,t0,tick,autoT,stealT,answered,over,cur,pw,pk,log,demo=false,deck=[];
+const cells=[];
+
+SYM.forEach((s,k)=>{const d=document.createElement("div"),p=pos(k+1);d.textContent=s;d.style.gridArea=p[0]+"/"+p[1];$("#pt").appendChild(d);cells.push(d)});
+function glow(n,cls,ms){for(let k=0;k<n;k++){const c=cells[Math.floor(Math.random()*cells.length)];c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),ms)}}
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)setInterval(()=>glow(2,"lit",1100),800);
+
+function quake(){
+  ["#pt",".phone"].forEach(s=>{const e=$(s);e.classList.remove("quake");void e.offsetWidth;e.classList.add("quake")});
+  try{navigator.vibrate&&navigator.vibrate([90,40,90,40,120])}catch(e){}
+  setTimeout(()=>document.querySelectorAll(".quake").forEach(e=>e.classList.remove("quake")),650);
+}
+const show=id=>document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",s.id===id));
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const shuffle=(a,r=Math.random)=>{for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const pip=(k,x)=>{$("#pips").children[k].className=(pw[k]?"pw ":"")+x};
+const roll=p=>{let r;try{const u=new Uint32Array(1);crypto.getRandomValues(u);r=u[0]/4294967296}catch(e){r=Math.random()}return r<p/100};
+function pickPow(){
+  const ks=Object.keys(POW).filter(k=>cfg.on[k]);if(!ks.length)return 0;
+  let r=rng()*ks.reduce((a,k)=>a+POW[k].w,0);
+  for(const k of ks){r-=POW[k].w;if(r<0)return k}return ks[0];
+}
+function arm(ms){const a=$("#auto");a.style.animationDuration=ms+"ms";a.classList.remove("run");void a.offsetWidth;a.classList.add("run");clearTimeout(autoT);autoT=setTimeout(next,ms)}
+
+function start(){
+  clearInterval(tick);clearTimeout(autoT);clearTimeout(stealT);
+  qs=shuffle(Q.slice(),rng).slice(0,TOTAL);
+  // en cada par de preguntas, una al azar recibe un poder al azar
+  pw=Array(TOTAL).fill(0);
+  for(let p=0;p<TOTAL/2;p++)pw[2*p+(rng()<.5?0:1)]=pickPow();
+  log=Array(TOTAL).fill(null);ST={};
+  i=0;score=0;hits=0;pwHits=0;over=false;answered=false;demo=false;
+  $("#sc").textContent="0";
+  $("#pips").innerHTML="<i></i>".repeat(TOTAL);
+  pw.forEach((m,k)=>pip(k,""));
+  t0=Date.now();
+  show("game");$("#pl").style.display=mp?"grid":"none";render();update();sync();
+  tick=setInterval(update,200);
+}
+
+function update(){
+  if(over)return;
+  const rem=LIM-(Date.now()-t0);
+  if(rem<=0){finish(true);return}
+  $("#tm").textContent=fmt(rem);
+  $("#tb").style.width=(rem/LIM*100)+"%";
+  const low=rem<=20000;
+  $("#timer").classList.toggle("low",low);
+  $("#tbar").classList.toggle("low",low);
+}
+
+function render(){
+  cur=qs[i];answered=false;pk=pw[i];
+  $("#n").textContent=(i+1)+"/"+TOTAL;
+  pip(i,"cur");
+  $("#q").textContent=cur[0];
+  $("#card").className="card"+(pk?" pw":"");
+  const pr=$("#pwr"),P=pk&&POW[pk];
+  pr.className="power"+(P?" show":"");
+  pr.innerHTML=P?P.ic+" PODER <b>"+P.n+"</b> · "+P.s:"";
+  $("#fb").className="fb";
+  let o=[cur[1],cur[2],cur[3],cur[4]];
+  if(pk==="f50")o=[cur[1],cur[2+Math.floor(Math.random()*3)]];
+  const box=$("#opts");box.innerHTML="";
+  shuffle(o).forEach((txt,k)=>{
+    const b=document.createElement("button");
+    b.className="opt";b.dataset.v=txt;
+    b.innerHTML="<span><em>"+ALPHA[k]+"</em><span></span></span>";
+    b.querySelector("span span").textContent=txt;
+    b.onclick=()=>answer(b);
+    box.appendChild(b);
+  });
+}
+
+function answer(btn){
+  if(answered||over)return;
+  answered=true;
+  const ok=btn.dataset.v===cur[1];
+  const pts=10*(pk==="x2"?2:pk==="x3"?3:1)+(pk==="bono"?15:0);
+  log[i]={c:cur[1],u:btn.dataset.v,ok};
+  document.querySelectorAll(".opt").forEach(o=>{
+    o.disabled=true;
+    if(o.dataset.v===cur[1])o.classList.add("ok");
+    else if(o===btn)o.classList.add("bad");
+    else o.classList.add("dim");
+  });
+  pip(i,ok?"ok":"bad");
+  if(ok){
+    score+=pts;hits++;if(pk)pwHits++;
+    sync();
+    const p=document.createElement("span");p.className="plus";p.textContent="+"+pts;
+    $("#sc").appendChild(p);setTimeout(()=>p.remove(),900);
+    glow(12,"hit",1200);
+  }else quake();
+  $("#card").classList.remove("pw");
+  $("#card").classList.add(ok?"ok":"bad");
+  $("#fb").className="fb show "+(ok?"ok":"bad");
+  $("#ft").textContent=ok?"¡Punto +"+pts+"!":"¡Fallo!";
+  $("#fx").textContent=(ok?"":"La respuesta correcta es "+cur[1]+". ")+cur[5];
+  $("#nx").firstChild.textContent=i===TOTAL-1?"Ver resultados":"Siguiente";
+  if(ok&&pk==="robo"){$("#auto").classList.remove("run");demo=false;openSteal()}
+  else{arm(3500);$("#nx").focus({preventScroll:true})}
+}
+
+// robo de puntos: rivales ocultos, solo se ven sus puntos y cuánto robas
+function openSteal(){
+  const box=$("#riv");box.innerHTML="";
+  const L=mp&&!demo?players():[],rv=mp&&!demo?L.filter(p=>!p.sameTab):Array.from({length:cfg.riv},()=>null);
+  rv.forEach(p=>{
+    const pts=p?tot(p,L):30+Math.floor(Math.random()*111),amt=Math.max(p?Math.min(pts,5):5,Math.min(p?pts:999,Math.round(pts*.12)));
+    const b=document.createElement("button");b.className="rc";
+    b.innerHTML="<em>👤</em><b></b><small></small>";
+    b.querySelector("b").textContent=pts+" pts";
+    b.querySelector("small").textContent=(p?p.presence.n+" · ":"")+"Robas +"+amt;
+    b.dataset.id=p?p.peer:"";
+    b.onclick=()=>doSteal(b,amt);
+    box.appendChild(b);
+  });
+  const bar=$("#sbi");bar.style.animationDuration=cfg.steal+"s";bar.classList.remove("run");void bar.offsetWidth;bar.classList.add("run");
+  $("#stmsg").textContent="Elige un rival antes de que se acabe el tiempo";
+  $("#steal").classList.add("show");
+  clearTimeout(stealT);stealT=setTimeout(()=>endSteal(0),cfg.steal*1000);
+}
+function doSteal(b,amt){
+  clearTimeout(stealT);
+  document.querySelectorAll(".rc").forEach(x=>x.disabled=true);
+  b.classList.add("pick");
+  $("#sbi").style.animationPlayState="paused";
+  $("#stmsg").textContent="¡Robaste +"+amt+" puntos!";
+  if(!demo){if(mp)ST["p"+b.dataset.id]=(ST["p"+b.dataset.id]||0)+amt;else score+=amt;sync();glow(8,"hit",1200)}
+  stealT=setTimeout(()=>endSteal(amt),1100);
+}
+function endSteal(amt){
+  clearTimeout(stealT);
+  $("#steal").classList.remove("show");
+  if(demo){demo=false;return}
+  if(over)return;
+  $("#fx").textContent+=amt?" Robaste +"+amt+" puntos.":" Se te acabó el tiempo para robar.";
+  arm(3000);$("#nx").focus({preventScroll:true});
+}
+
+function next(){
+  if(!answered||over||$("#steal").classList.contains("show"))return;
+  clearTimeout(autoT);
+  i++;
+  if(i>=TOTAL)finish(false);else render();
+}
+
+function fact(){
+  if(!deck.length)deck=shuffle(FACTS.map((_,k)=>k));
+  const f=FACTS[deck.pop()];
+  $("#fa").textContent=f[0];$("#fp").textContent=f[1];
+}
+
+function finish(timeout){
+  if(over)return;
+  over=true;clearInterval(tick);clearTimeout(autoT);clearTimeout(stealT);
+  $("#steal").classList.remove("show");
+  const used=Math.min(LIM,Date.now()-t0),win=myTotal()>=cfg.win,sec=roll(cfg.secret);
+  sync();st.plays++;if(win)st.wins++;if(sec)st.secret++;sv("eq_st",st);
+  $("#rt").textContent=timeout?"Se acabó el tiempo":"Fin del partido";
+  $("#rh").textContent=hits+"/"+TOTAL;
+  $("#ru").textContent=fmt(used);
+  $("#rp").textContent=pwHits+"/"+pw.filter(Boolean).length;
+  $("#tk").classList.toggle("show",win);
+  $("#tkd").textContent="Grupo 5020 · "+myTotal()+" puntos · "+new Date().toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"});
+  $("#rm").textContent=win?"¡Campeón! Te ganaste el dulce.":"Te faltaron "+(cfg.win-myTotal())+" puntos para el dulce.";
+  $("#fact").style.display=win?"none":"block";
+  if(!win)fact();
+  // repaso interactivo
+  const rv=$("#rv");rv.innerHTML="";
+  $("#rvp").textContent="Toca un número para ver la respuesta y su explicación.";
+  qs.forEach((q,k)=>{
+    const l=log[k],b=document.createElement("button");
+    b.className="ck "+(l?(l.ok?"ok":"bad"):"na");b.textContent=k+1;
+    b.onclick=()=>{
+      rv.querySelectorAll(".ck").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");
+      $("#rvp").textContent=(k+1)+". "+q[0]+" Correcta: "+q[1]+". "+(l?(l.ok?"Acertaste. ":"Tu respuesta: "+l.u+". "):"Sin responder. ")+q[5];
+    };
+    rv.appendChild(b);
+  });
+  show("result");
+  if(win)glow(70,"hit",1600);
+  if(sec)setTimeout(openSecret,700);
+  const el=$("#rs"),t1=performance.now();
+  (function step(t){
+    const k=Math.min(1,(t-t1)/700);
+    el.textContent=Math.round(myTotal()*k);
+    if(k<1)requestAnimationFrame(step);
+  })(t1);
+}
+
+// premio secreto
+function openSecret(){
+  document.body.classList.add("gold");
+  $("#sp").textContent=cfg.secret;
+  $("#secret").classList.add("show");
+  glow(110,"hit",3000);
+}
+
+// admin
+const winTxt=()=>{$("#wt").textContent=cfg.win};
+function statsTxt(){$("#stats").textContent="Partidas: "+st.plays+" · Dulces ganados: "+st.wins+" · Premios secretos: "+st.secret}
+function buildAdmin(){
+  const l=$("#plist");l.innerHTML="";
+  Object.keys(POW).forEach(k=>{
+    const P=POW[k],r=document.createElement("label");r.className="prow";
+    r.innerHTML='<span class="ic"></span><span class="tx"><b></b><span></span></span><input type="checkbox" aria-label="Activar">';
+    r.querySelector(".ic").textContent=P.ic;
+    r.querySelector("b").textContent=P.n;
+    r.querySelector(".tx span").textContent=P.d+" Frecuencia: "+P.w+" %.";
+    const c=r.querySelector("input");c.checked=!!cfg.on[k];
+    c.onchange=()=>{cfg.on[k]=c.checked?1:0;sv("eq_cfg",cfg)};
+    l.appendChild(r);
+  });
+  $("#cw").value=cfg.win;$("#cs").value=cfg.secret;$("#ct").value=cfg.steal;$("#cr").value=cfg.riv;
+  statsTxt();
+}
+const num=(id,key,lo,hi)=>$(id).oninput=e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){cfg[key]=Math.min(hi,Math.max(lo,v));sv("eq_cfg",cfg);winTxt()}};
+num("#cw","win",1,300);num("#cs","secret",0,100);num("#ct","steal",2,15);num("#cr","riv",1,4);
+function openPin(){$("#pin").value="";$("#pine").textContent="";$("#pinov").classList.add("show");setTimeout(()=>$("#pin").focus(),50)}
+function tryPin(){
+  if($("#pin").value===ADMIN_PIN){$("#pinov").classList.remove("show");buildAdmin();show("admin")}
+  else{$("#pine").textContent="PIN incorrecto";$("#pin").value=""}
+}
+
+$("#go").onclick=()=>{mp=false;rng=Math.random;start()};
+$("#again").onclick=()=>mp?leave():start();
+$("#join").onclick=enter;$("#lx").onclick=leave;
+$("#lgo").onclick=()=>room.presence({go:{s:Math.floor(Math.random()*1e9),at:Date.now()}});
+$("#nx").onclick=next;
+$("#more").onclick=fact;
+$("#gear").onclick=openPin;
+$("#pinok").onclick=tryPin;
+$("#pinx").onclick=()=>$("#pinov").classList.remove("show");
+$("#pin").onkeydown=e=>{if(e.key==="Enter")tryPin()};
+$("#aout").onclick=()=>{winTxt();show("start")};
+$("#tsec").onclick=openSecret;
+$("#tstl").onclick=()=>{demo=true;openSteal()};
+$("#trst").onclick=()=>{cfg=JSON.parse(JSON.stringify(DEF));st={plays:0,wins:0,secret:0};sv("eq_cfg",cfg);sv("eq_st",st);buildAdmin();winTxt()};
+$("#sx").onclick=()=>{$("#secret").classList.remove("show");document.body.classList.remove("gold")};
+document.addEventListener("keydown",e=>{
+  if(!$("#game").classList.contains("active")||$("#steal").classList.contains("show"))return;
+  const k=parseInt(e.key,10);
+  if(k>=1&&k<=4&&!answered){const o=document.querySelectorAll(".opt")[k-1];if(o)answer(o)}
+  if(e.key==="ArrowRight")next();
+});
+winTxt();
+// ===== multijugador real (sala en vivo; puntos y robos viajan en la presencia de cada jugador) =====
+const MAX=10;let room=null,mp=false,rng=Math.random,ST={},started=false,joinT=0,off=null;
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const players=()=>room?room.peers().filter(p=>p.presence.n&&p.presence.j).sort((a,b)=>a.presence.j-b.presence.j||(a.peer<b.peer?-1:1)).slice(0,MAX):[];
+function tot(p,L){let s=p.presence.b||0;const m=p.presence.st||{};for(const k in m)s+=m[k];for(const q of L)if(q!==p&&q.presence.st)s-=q.presence.st["p"+p.peer]||0;return Math.max(0,s)}
+function myTotal(){if(!mp)return score;const L=players(),me=L.find(p=>p.sameTab);return me?tot(me,L):score}
+function sync(){if(mp)room.presence({b:score,st:ST,i:over?TOTAL:i,fin:over?1:0}).catch(()=>{});view()}
+function view(){
+  const t=myTotal(),sc=$("#sc");if(!sc.firstChild||sc.firstChild.textContent!=String(t))sc.firstChild?sc.firstChild.textContent=t:sc.textContent=t;
+  if(!mp)return;
+  const L=players(),mk=(p,c)=>{const d=document.createElement("div");d.className=c+(p.sameTab?" me":"")+(p.presence.fin?" fin":"");return d};
+  const pl=$("#pl");pl.innerHTML="";
+  L.forEach(p=>{const d=mk(p,"pc"),b=document.createElement("b");b.textContent=tot(p,L);d.append(p.presence.n,b);pl.appendChild(d)});
+  const lp=$("#lp");lp.innerHTML="";
+  L.forEach((p,k)=>{const d=mk(p,"pc");d.textContent=(k?"":"👑 ")+p.presence.n+(p.sameTab?" (tú)":"");lp.appendChild(d)});
+  const host=L[0]&&L[0].sameTab;$("#lgo").style.display=host?"block":"none";$("#lgo").disabled=L.length<2;
+  $("#le").textContent=L.length<2?"Esperando jugadores…":host?"":"Espera a que el anfitrión empiece.";
+  const lk=$("#lk");lk.innerHTML="";
+  if($("#result").classList.contains("active")){
+    L.map(p=>[p,tot(p,L)]).sort((a,b)=>b[1]-a[1]).forEach(([p,t],k)=>{const d=mk(p,"pc"),b=document.createElement("b");b.textContent=t;d.append((k+1)+". "+p.presence.n+(p.presence.fin?"":" (jugando…)"),b);lk.appendChild(d)});
+  }
+  const g=L[0]&&L[0].presence.go;
+  if(g&&!started&&g.at>=joinT&&L.some(p=>p.sameTab)){started=true;rng=mul(g.s);start()}
+}
+async function enter(){
+  const nm=$("#nm").value.trim().slice(0,12)||"Jugador",e=$("#mpe");
+  let code=$("#rc").value.toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,6)||Math.random().toString(36).slice(2,6);
+  e.textContent="Conectando…";
+  try{let rm=null;try{rm=await claude.use("room")}catch(x){}if(!rm)rm=await wsRoom();room=await rm.join("eq-"+code)}
+  catch(x){room=null;e.textContent="No se pudo conectar al servidor. Puedes jugar solo.";return}
+  e.textContent="";mp=true;started=false;ST={};joinT=Date.now();$("#lc").textContent=code.toUpperCase();
+  off=room.onPeers(view);
+  await room.presence({n:nm,j:joinT,b:0,st:{},fin:0,i:0,go:null});
+  show("lobby");view();
+  setTimeout(()=>{if(mp&&!started&&!players().some(p=>p.sameTab)){leave();$("#mpe").textContent="Sala llena (máx. 10 jugadores)."}},2500);
+}
+function wsRoom(){return new Promise((res,rej)=>{
+  let w;try{w=new WebSocket((location.protocol=="https:"?"wss://":"ws://")+location.host+"/ws")}catch(e){return rej(e)}
+  const id=Math.random().toString(36).slice(2,10);let subs=[],cache=[];
+  w.onerror=()=>rej(new Error("ws"));
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.t!=="s")return;
+    cache=m.peers.map(q=>({peer:q.id,sameTab:q.id===id,isMe:q.id===id,presence:q.p}));subs.forEach(f=>f({peers:cache}))};
+  w.onopen=()=>res({join:async name=>{w.send(JSON.stringify({t:"j",id,r:name}));return{
+    peers:()=>cache,
+    onPeers:f=>{subs.push(f);return()=>{subs=subs.filter(x=>x!==f)}},
+    presence:async patch=>{w.send(JSON.stringify({t:"p",patch}))},
+    leave:async()=>{w.close()}}}});
+})}
+async function leave(){clearInterval(tick);clearTimeout(autoT);clearTimeout(stealT);if(off)off();try{room&&await room.leave()}catch(x){}room=null;mp=false;started=false;over=true;$("#steal").classList.remove("show");show("start")}
+</script>
+</body>
+</html>
